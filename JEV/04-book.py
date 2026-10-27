@@ -1,5 +1,8 @@
 from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
+from dotenv import load_dotenv
 
+
+load_dotenv()
 client = TypeSafeClient()
 
 ticket = "Hi, I've been trying to connect my Stripe account for 3 days and the integration keeps failing. I'm losing sales. Please help ASAP."

@@ -24,11 +24,11 @@ choice_criteria = {
 }
 
 score_criteria = [
-    "sev 1 : dissatsifed ",  "sev 2  : neutral", " sev 3 : satisfied happy and content"
+    "dissatisfied ",  "neutral", "satisfied", "happy", "amazing"
 ]
 
 user_query_1 = "How many leave can be carry forward in a year"
-user_query_2 = "why spark is lazy ,how lazy loading and cache and persist works "
+user_query_2 = "what is apache spark"
 
 spark_sentences = [
     "Apache Spark is an open-source, distributed computing system designed for fast processing of large-scale datasets.",
@@ -45,23 +45,24 @@ spark_sentences = [
 
 
 # Build the state
-state = {
-    "user_query": user_query_1
-}
-
+states = []
 for i, doc in enumerate(spark_sentences):
-    key = f"C{i+1}"
-    value = doc
-    state[key] = value
+    states.append({"query": user_query_2,  "document":  {f"C{i+1}": doc}
+                   })
 
+    # "is_it_relevant": Noul(instructions="based on the user input, how relevant is the document to answer or support", criteria=NoulCriteria(true="if the user questions get relevant answer", false="if the user question does not get relevant answer")),
+    # "which_category": Choice(instructions="based on the user question which category it fall ins", criteria=choice_criteria),
+    # "rating": Score(instructions="based on user input determine the score based on following criteria", criteria=score_criteria)
 questions = {
-    "is_it_urgent": Noul(instructions="based on the user input can you please whether this is urgent"),
-    "which_category": Choice(instructions="based on the user question which category it fall ins"),
-    "rating": Score(instructions="based on user input determine the score based on following criteria", score_criteria=score_criteria)
-}
+    f"C{i+1}": Noul(instructions=f"based on the user input, how relevant is the C{i+1} document to answer or support",
+                    criteria=NoulCriteria(true="if the user questions get relevant answer", false="if the user question does not get relevant answer"))
+    for i in range(len(spark_sentences))}
 
 
-response = jev_client.system_one(state=state, questions=questions)
-
+response = jev_client.system_one(state=states, questions=questions)
+final_answer = []
 for k, v in response.answers.items():
     print(k, ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>", v)
+    if v.noul >= .7:
+        final_answer.append(k)
+print(final_answer)

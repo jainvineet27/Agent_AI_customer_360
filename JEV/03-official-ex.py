@@ -71,7 +71,7 @@ questions = {
     # Score type
     "ticket_severity": Score(
         instructions="Evaluate ticket severity based on the cumulative customer impact",
-        score_criteria=severity_score_criteria
+        criteria=severity_score_criteria
     ),
 
     # Noul type with criteria
@@ -82,23 +82,23 @@ questions = {
 
     "department": Choice(
         instructions="Which team should handle this?",
-        choice_criteria=department_criteria
+        criteria=department_criteria
     ),
     "return_reason": Choice(
         instructions="If the customer wants to return something, why?",
-        choice_criteria=return_reason_criteria
+        criteria=return_reason_criteria
     ),
     "shipping_issue": Choice(
         instructions="If this is a shipping problem, which kind is it?",
-        choice_criteria=shipping_issue_criteria
+        criteria=shipping_issue_criteria
     ),
     "requested_resolution": Choice(
         instructions="What does the customer want to happen?",
-        choice_criteria=requested_resolution_criteria
+        criteria=requested_resolution_criteria
     ),
     "tone": Choice(
         instructions="What is the customer's tone?",
-        choice_criteria=tone_criteria
+        criteria=tone_criteria
     )
 }
 

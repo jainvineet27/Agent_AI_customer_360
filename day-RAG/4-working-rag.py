@@ -64,6 +64,7 @@ def create_batch_embeddings(chunks, dimensions=300):
     response = client.embeddings.create(
         model="text-embedding-3-small", input=chunks, dimensions=dimensions
     )
+    print("Final response. ..... >>>>>>>>>>>>>>>>>>>" + response.embedding)
     return [item.embedding for item in response.data]
 
 
