@@ -20,15 +20,15 @@ choice_criteria = {
     "robotics": "computer robotics , machinery ",
     "art": "pcitures , canvas paintings",
     "abstract": "some random  arts or pciture or gallery metro  or subways ",
-    "wildlife": "animal zoology"
+    "wildlife": "animal zoology",
+    "hr": "employee leave policy , salary , benefits , holidays"
 }
 
 score_criteria = [
-    "dissatisfied ",  "neutral", "satisfied", "happy", "amazing"
+    "sev 1 : dissatsifed ",  "sev 2  : neutral", " sev 3 : satisfied happy and content"
 ]
 
-user_query_1 = "How many leave can be carry forward in a year"
-user_query_2 = "what is apache spark"
+user_queries = [ "How many leave can be carry forward in a year",  "why spark is lazy ,how lazy loading and cache and persist works"]
 
 spark_sentences = [
     "Apache Spark is an open-source, distributed computing system designed for fast processing of large-scale datasets.",
@@ -44,25 +44,22 @@ spark_sentences = [
 ]
 
 
-# Build the state
-states = []
-for i, doc in enumerate(spark_sentences):
-    states.append({"query": user_query_2,  "document":  {f"C{i+1}": doc}
-                   })
-
-    # "is_it_relevant": Noul(instructions="based on the user input, how relevant is the document to answer or support", criteria=NoulCriteria(true="if the user questions get relevant answer", false="if the user question does not get relevant answer")),
-    # "which_category": Choice(instructions="based on the user question which category it fall ins", criteria=choice_criteria),
-    # "rating": Score(instructions="based on user input determine the score based on following criteria", criteria=score_criteria)
 questions = {
-    f"C{i+1}": Noul(instructions=f"based on the user input, how relevant is the C{i+1} document to answer or support",
-                    criteria=NoulCriteria(true="if the user questions get relevant answer", false="if the user question does not get relevant answer"))
-    for i in range(len(spark_sentences))}
+    "is_it_urgent": Noul(instructions="based on the `user_query` can you please whether this is urgent"),
+    "which_category": Choice(instructions="based on the `user_query` which category it fall ins", criteria=choice_criteria),
+    "rating": Score(instructions="based on the `user_query` determine the score based on following criteria", criteria=score_criteria),
+    "is_answerable_from_context": Noul(instructions="can the `user_query` be answered using only the context chunks C1 to C10")
+}
 
+# One call per query so each question gets its own answers
+for user_query in user_queries:
+    state = {"user_query": user_query}
+    for i, doc in enumerate(spark_sentences):
+        state[f"C{i+1}"] = doc
+    
+    response = jev_client.system_one(state=state, questions=questions)
 
-response = jev_client.system_one(state=states, questions=questions)
-final_answer = []
-for k, v in response.answers.items():
-    print(k, ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>", v)
-    if v.noul >= .7:
-        final_answer.append(k)
-print(final_answer)
+    print(f"\n===== QUERY: {user_query} =====")
+    for k, v in response.answers.items():
+        print(k, ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>", v)
+

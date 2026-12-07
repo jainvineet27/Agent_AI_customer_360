@@ -34,7 +34,7 @@ my_tools  =[
     "parameters" :{
             "type":"object",
             "properties" : {
-                "table_name":{
+                "table_name": {
                     "type":"string",
                     "description":"represente name of the table in question"
                 }

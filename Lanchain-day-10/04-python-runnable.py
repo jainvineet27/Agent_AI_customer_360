@@ -13,8 +13,7 @@ load_dotenv()
 class Person(BaseModel):
     name: str = Field(description="name of the person")
     age: int = Field(description="defined the age of the person")
-    bmi: float = Field(
-        description="represent the BMI of the person Body mass index")
+    bmi: float = Field( description="represent the BMI of the person Body mass index")
 
 
 model = ChatOpenAI(model='gpt-5.6-luna')
